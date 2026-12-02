@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Loom — weave letters into words</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314342b'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23e8a317' font-family='Georgia' font-weight='bold'%3EW%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TITLE / HOW TO PLAY ============ -->
+  <section id="screen-title" class="screen">
+    <div class="loom-frame">
+      <div class="thread-row" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span><span>◆</span><span>◆</span></div>
+      <h1 class="game-title">WORD LOOM</h1>
+      <p class="tagline">Weave letters into words. Turn the thread, win the round.</p>
+
+      <div class="howto">
+        <h2>How to play</h2>
+        <ol>
+          <li><strong>Trace a word</strong> — drag (or click tile by tile) through touching letters, up, down, sideways or diagonal. Press <kbd>Enter</kbd> or <span class="btn-inline">Weave it!</span> to bank it.</li>
+          <li><strong>The twist: turns are treasure.</strong> Every time your path <em>turns</em> you earn a thread. Words with 2+ turns score double, 4+ turns triple.</li>
+          <li><strong>Golden thread tiles</strong> <span class="tile-demo gold">G</span> double any word that uses one.</li>
+          <li><strong>Commissions:</strong> each round the Loom orders 3 words (with clues). Weave one and earn +50.</li>
+          <li><strong>3 rounds, 75 seconds each.</strong> Words must be real (3+ letters) and each word counts once per round.</li>
+        </ol>
+        <p class="controls-line"><strong>Controls:</strong> mouse / touch drag &middot; click tiles &middot; arrow keys move the shuttle, <kbd>Space</kbd> picks a tile, <kbd>Enter</kbd> weaves, <kbd>Backspace</kbd> unpicks, <kbd>Esc</kbd> clears.</p>
+      </div>
+
+      <button id="btn-start" class="big-btn">Start weaving</button>
+      <p class="best-line">Best score: <span id="best-score">0</span></p>
+      <div class="thread-row" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span><span>◆</span><span>◆</span></div>
+    </div>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen" hidden>
+    <header class="hud">
+      <div class="hud-block"><span class="hud-label">Round</span><span id="hud-round" class="hud-value">1 / 3</span></div>
+      <div class="hud-block"><span class="hud-label">Score</span><span id="hud-score" class="hud-value">0</span></div>
+      <div class="hud-block"><span class="hud-label">Time</span><span id="hud-time" class="hud-value">1:15</span></div>
+      <div class="hud-block"><span class="hud-label">Words</span><span id="hud-words" class="hud-value">0</span></div>
+    </header>
+
+    <div class="play-area">
+      <div class="board-wrap">
+        <div id="board" class="board" role="grid" aria-label="Letter loom board"></div>
+        <div id="current-word" class="current-word"><span id="cw-text">Trace letters to spell a word…</span><span id="cw-meta"></span></div>
+        <div class="action-row">
+          <button id="btn-weave" class="big-btn small">Weave it! ⏎</button>
+          <button id="btn-clear" class="ghost-btn">Clear ✕</button>
+        </div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </div>
+
+      <aside class="side">
+        <div class="panel commissions">
+          <h2>🧵 Commissions <span class="panel-sub">+50 each</span></h2>
+          <ul id="commission-list"></ul>
+        </div>
+        <div class="panel found">
+          <h2>Woven words <span id="found-count" class="panel-sub">0</span></h2>
+          <ul id="found-list"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ ROUND END ============ -->
+  <section id="screen-round" class="screen" hidden>
+    <div class="loom-frame">
+      <h1 class="game-title small">Round <span id="round-num">1</span> woven!</h1>
+      <p class="tagline" id="round-summary"></p>
+      <div class="stats-grid">
+        <div class="stat"><span class="stat-value" id="round-score">0</span><span class="stat-label">round score</span></div>
+        <div class="stat"><span class="stat-value" id="round-words">0</span><span class="stat-label">words woven</span></div>
+        <div class="stat"><span class="stat-value" id="round-best">—</span><span class="stat-label">best word</span></div>
+        <div class="stat"><span class="stat-value" id="round-weaves">0</span><span class="stat-label">turns (threads)</span></div>
+      </div>
+      <ul id="round-word-list" class="round-words"></ul>
+      <button id="btn-next-round" class="big-btn">Next round</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME OVER ============ -->
+  <section id="screen-over" class="screen" hidden>
+    <div class="loom-frame">
+      <div class="thread-row" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span><span>◆</span><span>◆</span></div>
+      <h1 class="game-title small">The tapestry is done!</h1>
+      <p class="tagline">Final score: <strong id="final-score">0</strong> &middot; <span id="final-title">Apprentice Weaver</span></p>
+      <div class="stats-grid">
+        <div class="stat"><span class="stat-value" id="final-words">0</span><span class="stat-label">words woven</span></div>
+        <div class="stat"><span class="stat-value" id="final-best">—</span><span class="stat-label">best word</span></div>
+        <div class="stat"><span class="stat-value" id="final-commissions">0 / 9</span><span class="stat-label">commissions</span></div>
+        <div class="stat"><span class="stat-value" id="final-weaves">0</span><span class="stat-label">total turns</span></div>
+      </div>
+      <ul id="final-word-list" class="round-words"></ul>
+      <button id="btn-again" class="big-btn">Weave again</button>
+      <p class="best-line">Best score: <span id="final-best-score">0</span></p>
+      <div class="thread-row" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span><span>◆</span><span>◆</span></div>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
